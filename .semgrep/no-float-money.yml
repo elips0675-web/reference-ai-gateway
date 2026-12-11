@@ -1,0 +1,15 @@
+rules:
+  - id: zero-float-money
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Деньги и стоимость LLM-токенов хранятся в целых минорных единицах
+      (BIGINT/микродоллары). float теряет копейки при округлении.
+    patterns:
+      - pattern-either:
+          - pattern: "$FIELD: float"
+          - pattern: "$FIELD: Optional[float]"
+          - pattern: "$FIELD: float | None"
+      - metavariable-regex:
+          metavariable: $FIELD
+          regex: "(?i).*(cost|price|budget|amount|balance|fee|refund|revenue).*"

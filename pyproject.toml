@@ -1,0 +1,51 @@
+[project]
+name = "ai-gateway"
+version = "0.2.0"
+description = "Multi-tenant AI gateway reference: PostgreSQL RLS, cost-based quotas, PII masking"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.30,<1",
+    "sqlalchemy[asyncio]>=2.0.30,<2.1",
+    "asyncpg>=0.29,<1",
+    "redis>=5.0,<7",
+    "pydantic>=2.7,<3",
+    "pydantic-settings>=2.3,<3",
+    "alembic>=1.13,<2",
+    "httpx>=0.27,<1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<9",
+    "pytest-asyncio>=0.23,<1",
+    "ruff>=0.6,<1",
+    "import-linter>=2.0,<3",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+    "integration: требует PostgreSQL и/или Redis (см. docker-compose.yml)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "HTTP layer must not touch the database directly"
+type = "forbidden"
+source_modules = ["app.api"]
+forbidden_modules = ["app.db", "sqlalchemy"]
+allow_indirect_imports = true
